@@ -1,4 +1,4 @@
-
+import { getCmsPage } from "@/lib/cms";
 import HeroScroll from "./HeroScroll";
 import Link from "next/link";
 import ConsultationForm from "@/components/ConsultationForm/ConsultationForm";
@@ -271,7 +271,44 @@ const highlightIcons = {
   trend: <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />,
 };
 
-export default function HomePage() {
+type CmsHomeContent = {
+  about?: {
+    eyebrow?: string;
+    heading?: string;
+    headingAccent?: string;
+    body?: string[];
+    image?: string;
+    imageAlt?: string;
+    statValue?: string;
+    statLabel?: string;
+  };
+  impactStats?: typeof impactStats;
+  services?: typeof services;
+  faqs?: FaqItem[];
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const cms = await getCmsPage<CmsHomeContent>("home");
+
+  const about = {
+    eyebrow: cms?.about?.eyebrow ?? "WHO WE ARE",
+    heading: cms?.about?.heading ?? "Accelerating Digital Innovation for",
+    headingAccent: cms?.about?.headingAccent ?? "Modern Enterprises Worldwide",
+    body: cms?.about?.body ?? [
+      "Atlantech Global partners with organizations worldwide to design, build, and scale intelligent digital solutions that create measurable business impact. As a Trusted IT Solutions Provider, we help businesses modernize operations through AI & Automation, Product Engineering, Cloud & Infrastructure, Data & Analytics, and Managed Services.",
+      "Our mission is to deliver Future-Ready Enterprise Solutions that enable innovation, improve operational efficiency, and support sustainable growth in an evolving digital landscape.",
+    ],
+    image: cms?.about?.image ?? "/images/who-are-we.webp",
+    imageAlt: cms?.about?.imageAlt ?? "Atlantech Global team in a strategy meeting",
+    statValue: cms?.about?.statValue ?? "100+",
+    statLabel: cms?.about?.statLabel ?? "Successful digital transformation projects delivered.",
+  };
+
+  const liveImpactStats = cms?.impactStats ?? impactStats;
+  const liveServices = cms?.services ?? services;
+  const liveFaqs = cms?.faqs ?? faqs;
 
   return (
     <>
@@ -301,35 +338,29 @@ export default function HomePage() {
         <div className={`container ${styles.aboutIntro}`}>
           <div className={styles.aboutMedia}>
             <img
-              src={asset("/images/who-are-we.webp")}
-              alt="Atlantech Global team in a strategy meeting"
+              src={asset(about.image)}
+              alt={about.imageAlt}
               width={800}
               height={600}
               loading="lazy"
               decoding="async"
             />
             <p className={styles.aboutStat}>
-              <strong>100+</strong>
-              <span>Successful digital transformation projects delivered.</span>
+              <strong>{about.statValue}</strong>
+              <span>{about.statLabel}</span>
             </p>
           </div>
           <div>
-            <p className="eyebrow-pill">WHO WE ARE</p>
+            <p className="eyebrow-pill">{about.eyebrow}</p>
             <h2 className="section-title">
-              Accelerating Digital Innovation for{" "}
-              <span className="text-purple">Modern Enterprises Worldwide</span>
+              {about.heading}{" "}
+              <span className="text-purple">{about.headingAccent}</span>
             </h2>
-            <p className="section-body">
-              Atlantech Global partners with organizations worldwide to design, build, and scale
-              intelligent digital solutions that create measurable business impact. As a Trusted IT
-              Solutions Provider, we help businesses modernize operations through AI &amp; Automation,
-              Product Engineering, Cloud &amp; Infrastructure, Data &amp; Analytics, and Managed Services.
-            </p>
-            <p className="section-body">
-              Our mission is to deliver Future-Ready Enterprise Solutions that enable innovation,
-              improve operational efficiency, and support sustainable growth in an evolving digital
-              landscape.
-            </p>
+            {about.body.map((paragraph, idx) => (
+              <p className="section-body" key={idx}>
+                {paragraph}
+              </p>
+            ))}
             <ul className={styles.checks}>
               {deliveryHighlights.map((item) => (
                 <li key={item.title}>
@@ -364,7 +395,7 @@ export default function HomePage() {
           <p className="eyebrow-pill center">BUILT FOR SCALE</p>
           <h2 className="section-title center">Our Impact in Numbers</h2>
           <div className={styles.impactGrid}>
-            {impactStats.map((stat, i) => (
+            {liveImpactStats.map((stat, i) => (
               <div className={`${styles.impactCard} ${styles.reveal}`} data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties} key={stat.title}>
                 <span className={styles.impactIcon}>
                   <img loading="lazy" decoding="async" src={asset("/images/starr.svg")} alt="" width={24} height={24} />
@@ -391,7 +422,7 @@ export default function HomePage() {
             business growth.
           </p>
           <div className={styles.serviceGrid}>
-            {services.map((s, i) => (
+            {liveServices.map((s, i) => (
               <article className={`${styles.serviceCard} ${styles.reveal}`} data-reveal style={{ "--d": `${(i % 3) * 90}ms` } as React.CSSProperties} key={s.title}>
                 <img src={asset(s.image)} alt="" width={640} height={480} loading="lazy" decoding="async" />
                 <h3>{s.title}</h3>
@@ -603,7 +634,7 @@ export default function HomePage() {
           <h2 className="section-title center">
             Frequently Asked <span className="text-purple">Questions</span>
           </h2>
-          <Faq items={faqs} />
+          <Faq items={liveFaqs} />
         </div>
       </section>
 
