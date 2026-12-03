@@ -4,11 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import LazyVideo from "./LazyVideo";
 import { asset } from "@/lib/asset";
+import type { CmsHeroData } from "./page";
 import styles from "./page.module.css";
 
 const DURATION = 500; // ms. Lower = faster
 
-export default function HeroScroll() {
+function normalizeHref(href: string | undefined, fallback: string): string {
+    const trimmed = href?.trim();
+    if (!trimmed) return fallback;
+    if (trimmed.startsWith("/") || trimmed.startsWith("#") || trimmed.startsWith("http")) {
+        return trimmed;
+    }
+    return `/${trimmed}`;
+}
+
+export default function HeroScroll({ hero }: { hero?: CmsHeroData }) {
     const heroRef = useRef<HTMLElement>(null);
     const stageRef = useRef<HTMLDivElement>(null);
     const contentShown = useRef(false);
@@ -19,9 +29,9 @@ export default function HeroScroll() {
     const [showHeroContent, setShowHeroContent] = useState(false);
 
     useEffect(() => {
-        const hero = heroRef.current;
+        const heroEl = heroRef.current;
         const stage = stageRef.current;
-        if (!hero || !stage) return;
+        if (!heroEl || !stage) return;
         const show = (v: boolean) => {
             contentShown.current = v;
             setShowHeroContent(v);
@@ -30,8 +40,8 @@ export default function HeroScroll() {
         };
 
         const getTarget = () => {
-            const heroTop = hero.getBoundingClientRect().top + window.scrollY;
-            return heroTop + hero.offsetHeight - stage.offsetHeight;
+            const heroTop = heroEl.getBoundingClientRect().top + window.scrollY;
+            return heroTop + heroEl.offsetHeight - stage.offsetHeight;
         };
 
         // Still inside the locked hero zone (before the end target).
@@ -51,7 +61,7 @@ export default function HeroScroll() {
             const navH = header ? header.getBoundingClientRect().height : topOffset;
             const startY = window.scrollY;
             // land the next section just below the navbar, with 16px breathing room
-            const end = hero.getBoundingClientRect().bottom + startY - navH - 15; // next section
+            const end = heroEl.getBoundingClientRect().bottom + startY - navH - 15; // next section
             const dist = end - startY;
             const t0 = performance.now();
 
@@ -172,12 +182,22 @@ export default function HeroScroll() {
         };
     }, []);
 
+    const videoSrc = hero?.video?.trim() || "/videos/hero.mp4";
+    const webmSrc = hero?.webm?.trim() || "/videos/hero.webm";
+    const subText =
+        hero?.sub?.trim() ||
+        "Leading IT Solutions Company delivering AI, Digital Transformation, and Product Engineering worldwide.";
+    const primaryText = hero?.primaryText?.trim() || "Talk to Our Experts";
+    const primaryHref = normalizeHref(hero?.primaryHref, "/contact");
+    const secondaryText = hero?.secondaryText?.trim() || "Explore Our Services";
+    const secondaryHref = normalizeHref(hero?.secondaryHref, "#services");
+
     return (
         <section ref={heroRef} className={styles.hero} style={{ height: "calc(100svh + 85px)" }}>
             <div ref={stageRef} className={styles.heroStage}>
                 <LazyVideo
-                    src={asset("/videos/hero.mp4")}
-                    webmSrc={asset("/videos/hero.webm")}
+                    src={asset(videoSrc)}
+                    webmSrc={asset(webmSrc)}
                     className={styles.heroVideo}
                 />
 
@@ -196,18 +216,15 @@ export default function HeroScroll() {
                         willChange: "opacity, transform",
                     }}
                 >
-                    <p className={styles.heroSub}>
-                        Leading IT Solutions Company delivering AI, Digital
-                        Transformation, and Product Engineering worldwide.
-                    </p>
+                    <p className={styles.heroSub}>{subText}</p>
 
                     <div className={styles.actions}>
-                        <Link href="/contact" className="btn btn-primary">
-                            Talk to Our Experts ↗
+                        <Link href={primaryHref} className="btn btn-primary">
+                            {primaryText} ↗
                         </Link>
 
-                        <Link href="#services" className="btn btn-outline">
-                            Explore Our Services
+                        <Link href={secondaryHref} className="btn btn-outline">
+                            {secondaryText}
                         </Link>
                     </div>
                 </div>

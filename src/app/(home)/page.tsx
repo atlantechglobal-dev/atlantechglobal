@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getCmsPage } from "@/lib/cms";
 import HeroScroll from "./HeroScroll";
 import Link from "next/link";
@@ -10,17 +11,6 @@ import Testimonials, { type Testimonial } from "./Testimonials";
 import { ArrowIcon, CheckIcon } from "@/lib/icons";
 import { asset } from "@/lib/asset";
 import styles from "./page.module.css";
-
-//   title: { absolute: "Atlantech Global — Your AI-Ready Technology & Consulting Partner" },
-//   description:
-//     "Atlantech Global is a leading IT solutions company delivering AI & Automation, Digital Transformation, Product Engineering, Cloud, Data Analytics and Managed Services worldwide.",
-//   alternates: { canonical: "/" },
-
-const clientLogoRows: string[][] = [
-  [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13],
-  [14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 27, 28],
-  [29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 48],
-].map((row) => row.map((n) => `/images/logos/logo_${n}.${n === 48 ? "png" : "webp"}`));
 
 const impactStats = [
   { num: "10+", title: "Years of Industry Experience", sub: "Consistent enterprise excellence" },
@@ -169,21 +159,33 @@ const caseStudies = [
 
 const testimonials: Testimonial[] = [
   {
-    quote: ["Atlantech didn't sell us a system, they engineered a ", "measurable business outcome.", " Twelve months in, our transformation program is delivering ahead of every KPI we set."],
+    quote: [
+      "Atlantech didn't sell us a system, they engineered a ",
+      "measurable business outcome.",
+      " Twelve months in, our transformation program is delivering ahead of every KPI we set.",
+    ],
     name: "Elena Marchetti",
     role: "Chief Strategy Officer · Northwind Financial",
     initials: "EM",
     photo: "/images/client1.webp",
   },
   {
-    quote: ["The team moved at our pace and never lost sight of ", "the business case.", " What used to take quarters now happens in weeks."],
+    quote: [
+      "The team moved at our pace and never lost sight of ",
+      "the business case.",
+      " What used to take quarters now happens in weeks.",
+    ],
     name: "David Kwon",
     role: "VP Engineering · Axiom Health",
     initials: "DK",
     photo: "/images/client2.webp",
   },
   {
-    quote: ["Atlantech's engineers embedded with ours from day one. It felt less like a vendor and more like ", "an extension of our team.", ""],
+    quote: [
+      "Atlantech's engineers embedded with ours from day one. It felt less like a vendor and more like ",
+      "an extension of our team.",
+      "",
+    ],
     name: "Priya Nair",
     role: "CTO · Stellaris Retail",
     initials: "PN",
@@ -258,6 +260,52 @@ const contactBenefits = [
   { title: "Response within 24 hours", desc: "Global coverage across five time zones." },
 ];
 
+const defaultSectionHeadings = {
+  servicesEyebrow: "SERVICES",
+  servicesTitle: "Comprehensive IT Services Designed for",
+  servicesAccent: "Future-Ready Enterprises",
+  servicesBody:
+    "Atlantech Global delivers innovative Enterprise Technology Solutions, combining strategic consulting, AI-driven automation, and scalable Enterprise IT Solutions to accelerate business growth.",
+  ctaTitle: "Turn Technology Into",
+  ctaAccent: "Your Competitive Advantage",
+  ctaBody:
+    "Modernize operations, optimize performance, and unlock innovation with enterprise technology solutions tailored to your business objectives.",
+  ctaButton: "Schedule a Consultation",
+  techTitle: "Innovative Technologies Driving",
+  techAccent: "Enterprise Transformation",
+  techBody:
+    "We leverage cutting-edge technologies to build intelligent, secure, and scalable digital solutions that accelerate innovation, improve operational efficiency, and drive long-term business growth.",
+  platformsEyebrow: "TECHNOLOGY ECOSYSTEM",
+  platformsTitle: "Engineered on the",
+  platformsAccent: "world's leading platforms.",
+  platformsBody: "Certified partnerships and deep engineering expertise across the enterprise stack.",
+  processEyebrow: "OUR PROCESS",
+  processTitle: "A proven path from ambition to",
+  processAccent: "measurable outcome.",
+  whyEyebrow: "WHY ATLANTECH",
+  whyTitle: "The consulting partner",
+  whyAccent: "enterprises choose to scale with.",
+  whyButton: "Talk to an expert",
+  insightsEyebrow: "INSIGHTS",
+  insightsTitle: "Latest Insights on Enterprise Technology &",
+  insightsAccent: "Digital Innovation",
+  darkCtaEyebrow: "LET'S BUILD WHAT'S NEXT",
+  darkCtaTitle: "Ready to engineer your",
+  darkCtaAccent: "next chapter of growth?",
+  darkCtaBody: "Partner with a consulting team that ships enterprise outcomes — not slide decks.",
+  darkCtaPrimary: "Start Your Transformation",
+  darkCtaSecondary: "Book a Discovery Call",
+  faqTitle: "Frequently Asked",
+  faqAccent: "Questions",
+  contactEyebrow: "LET'S TALK STRATEGY",
+  contactTitle: "Schedule a",
+  contactAccent: "Consultation.",
+  contactBody:
+    "Let's discuss your transformation roadmap and identify key growth opportunities for your enterprise infrastructure.",
+  contactOffices: "India · Kuwait",
+  contactEmail: "hello@atlantechglobal.com",
+};
+
 const techColumns = [[0, 2, 4], [1, 3, 5]].map((col) => col.map((i) => technologies[i]));
 
 const highlightIcons = {
@@ -271,7 +319,29 @@ const highlightIcons = {
   trend: <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />,
 };
 
+export type CmsHeroData = {
+  video?: string;
+  webm?: string;
+  sub?: string;
+  primaryText?: string;
+  primaryHref?: string;
+  secondaryText?: string;
+  secondaryHref?: string;
+};
+
 type CmsHomeContent = {
+  hero?: CmsHeroData;
+  impactStats?: typeof impactStats;
+  deliveryHighlights?: typeof deliveryHighlights;
+  services?: typeof services;
+  technologies?: typeof technologies;
+  platforms?: string[];
+  processSteps?: typeof processSteps;
+  whyCards?: typeof whyCards;
+  featuredArticle?: typeof featuredArticle;
+  articles?: typeof articles;
+  faqs?: FaqItem[];
+  contactBenefits?: typeof contactBenefits;
   about?: {
     eyebrow?: string;
     heading?: string;
@@ -282,12 +352,22 @@ type CmsHomeContent = {
     statValue?: string;
     statLabel?: string;
   };
-  impactStats?: typeof impactStats;
-  services?: typeof services;
-  faqs?: FaqItem[];
+  sectionHeadings?: Partial<typeof defaultSectionHeadings>;
 };
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const cms = await getCmsPage<CmsHomeContent>("home");
+  const seo = (cms as unknown as { seo?: { meta_title?: string; meta_description?: string; canonical_url?: string } })?.seo;
+  return {
+    title: seo?.meta_title || "Atlantech Global — Your AI-Ready Technology & Consulting Partner",
+    description:
+      seo?.meta_description ||
+      "Atlantech Global is a leading IT solutions company delivering AI & Automation, Digital Transformation, Product Engineering, Cloud, Data Analytics and Managed Services worldwide.",
+    alternates: { canonical: seo?.canonical_url || "/" },
+  };
+}
 
 export default async function HomePage() {
   const cms = await getCmsPage<CmsHomeContent>("home");
@@ -306,33 +386,23 @@ export default async function HomePage() {
     statLabel: cms?.about?.statLabel ?? "Successful digital transformation projects delivered.",
   };
 
+  const headings = { ...defaultSectionHeadings, ...cms?.sectionHeadings };
   const liveImpactStats = cms?.impactStats ?? impactStats;
+  const liveHighlights = cms?.deliveryHighlights ?? deliveryHighlights;
   const liveServices = cms?.services ?? services;
+  const livePlatforms = cms?.platforms ?? platforms;
+  const liveProcessSteps = cms?.processSteps ?? processSteps;
+  const liveWhyCards = cms?.whyCards ?? whyCards;
+  const liveFeaturedArticle = cms?.featuredArticle ?? featuredArticle;
+  const liveArticles = cms?.articles ?? articles;
   const liveFaqs = cms?.faqs ?? faqs;
+  const liveContactBenefits = cms?.contactBenefits ?? contactBenefits;
 
   return (
     <>
       <RevealOnScroll />
 
-      <HeroScroll />
-
-      {/* <section className={styles.trusted} aria-labelledby="trusted-title">
-        <h2 id="trusted-title" className={styles.trustedTitle}>
-          Trusted by Global Businesses Worldwide for Future-Ready Enterprise IT Solutions
-        </h2>
-        <p className={styles.trustedSub}>Transforming Vision into Digital Excellence</p>
-        <div className={styles.marquee} aria-hidden="true">
-          {clientLogoRows.map((row, r) => (
-            <div className={styles.marqueeRow} key={r}>
-              <div className={styles.marqueeTrack}>
-                {[...row, ...row].map((src, i) => (
-                  <img key={i} src={asset(src)} alt="" className={styles.marqueeLogo} width={160} height={60} loading="lazy" decoding="async" />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section> */}
+      <HeroScroll hero={cms?.hero} />
 
       <section className={styles.section} id="about">
         <div className={`container ${styles.aboutIntro}`}>
@@ -376,12 +446,17 @@ export default async function HomePage() {
         </div>
 
         <div className={`container ${styles.highlights}`}>
-          {deliveryHighlights.map((item, i) => (
-            <article className={`${styles.highlight} ${styles.reveal}`} data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties} key={item.title}>
+          {liveHighlights.map((item, i) => (
+            <article
+              className={`${styles.highlight} ${styles.reveal}`}
+              data-reveal
+              style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
+              key={item.title}
+            >
               <div className={styles.highlightHead}>
                 <span className={styles.highlightIcon}>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    {highlightIcons[item.icon]}
+                    {highlightIcons[(item.icon as keyof typeof highlightIcons) || "shield"]}
                   </svg>
                 </span>
                 <h3>{item.title}</h3>
@@ -396,7 +471,12 @@ export default async function HomePage() {
           <h2 className="section-title center">Our Impact in Numbers</h2>
           <div className={styles.impactGrid}>
             {liveImpactStats.map((stat, i) => (
-              <div className={`${styles.impactCard} ${styles.reveal}`} data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties} key={stat.title}>
+              <div
+                className={`${styles.impactCard} ${styles.reveal}`}
+                data-reveal
+                style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
+                key={stat.title}
+              >
                 <span className={styles.impactIcon}>
                   <img loading="lazy" decoding="async" src={asset("/images/starr.svg")} alt="" width={24} height={24} />
                 </span>
@@ -411,23 +491,24 @@ export default async function HomePage() {
 
       <section className={styles.section} id="services">
         <div className="container">
-          <p className="eyebrow-pill">SERVICES</p>
+          <p className="eyebrow-pill">{headings.servicesEyebrow}</p>
           <h2 className="section-title">
-            Comprehensive IT Services Designed for{" "}
-            <span className="text-purple">Future-Ready Enterprises</span>
+            {headings.servicesTitle}{" "}
+            <span className="text-purple">{headings.servicesAccent}</span>
           </h2>
-          <p className="section-body">
-            Atlantech Global delivers innovative Enterprise Technology Solutions, combining strategic
-            consulting, AI-driven automation, and scalable Enterprise IT Solutions to accelerate
-            business growth.
-          </p>
+          <p className="section-body">{headings.servicesBody}</p>
           <div className={styles.serviceGrid}>
             {liveServices.map((s, i) => (
-              <article className={`${styles.serviceCard} ${styles.reveal}`} data-reveal style={{ "--d": `${(i % 3) * 90}ms` } as React.CSSProperties} key={s.title}>
+              <article
+                className={`${styles.serviceCard} ${styles.reveal}`}
+                data-reveal
+                style={{ "--d": `${(i % 3) * 90}ms` } as React.CSSProperties}
+                key={s.title}
+              >
                 <img src={asset(s.image)} alt="" width={640} height={480} loading="lazy" decoding="async" />
                 <h3>{s.title}</h3>
                 <p>{s.desc}</p>
-                <Link href={s.href} className={styles.serviceLink}>
+                <Link href={s.href.startsWith("/") ? s.href : `/${s.href}`} className={styles.serviceLink}>
                   {s.cta} <ArrowIcon />
                 </Link>
               </article>
@@ -435,18 +516,14 @@ export default async function HomePage() {
           </div>
 
           <div className={styles.ctaStrip}>
-            {/* minWidth={768} for future to add in LazyVideo */}
             <LazyVideo src={asset("/videos/cta-network.mp4")} className={styles.ctaVideo} />
             <div className={styles.ctaOverlay} />
             <h2>
-              Turn Technology Into <span className="text-purple-light">Your Competitive Advantage</span>
+              {headings.ctaTitle} <span className="text-purple-light">{headings.ctaAccent}</span>
             </h2>
-            <p>
-              Modernize operations, optimize performance, and unlock innovation with enterprise
-              technology solutions tailored to your business objectives.
-            </p>
+            <p>{headings.ctaBody}</p>
             <a href="#contact" className="btn btn-primary">
-              Schedule a Consultation <ArrowIcon />
+              {headings.ctaButton} <ArrowIcon />
             </a>
           </div>
         </div>
@@ -456,13 +533,9 @@ export default async function HomePage() {
         <div className="container">
           <div className={styles.reveal} data-reveal>
             <h2 className="section-title center">
-              Innovative Technologies Driving <span className="text-purple">Enterprise Transformation</span>
+              {headings.techTitle} <span className="text-purple">{headings.techAccent}</span>
             </h2>
-            <p className="section-body center">
-              We leverage cutting-edge technologies to build intelligent, secure, and scalable digital
-              solutions that accelerate innovation, improve operational efficiency, and drive long-term
-              business growth.
-            </p>
+            <p className="section-body center">{headings.techBody}</p>
           </div>
           <div className={styles.techGrid}>
             <TechTiles columns={techColumns} />
@@ -470,8 +543,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={styles.section} id="industries">
-      </section>
+      <section className={styles.section} id="industries"></section>
 
       <section className={`${styles.section} ${styles.tinted}`} id="work">
         <div className="container">
@@ -517,15 +589,13 @@ export default async function HomePage() {
 
       <section className={styles.section}>
         <div className="container">
-          <p className="eyebrow-pill center">TECHNOLOGY ECOSYSTEM</p>
+          <p className="eyebrow-pill center">{headings.platformsEyebrow}</p>
           <h2 className="section-title center">
-            Engineered on the <span className="text-purple">world&apos;s leading platforms.</span>
+            {headings.platformsTitle} <span className="text-purple">{headings.platformsAccent}</span>
           </h2>
-          <p className="section-body center">
-            Certified partnerships and deep engineering expertise across the enterprise stack.
-          </p>
+          <p className="section-body center">{headings.platformsBody}</p>
           <ul className={styles.platformGrid}>
-            {platforms.map((p) => (
+            {livePlatforms.map((p) => (
               <li className={styles.platform} key={p}>
                 <span className={styles.platformIcon}>
                   <img loading="lazy" decoding="async" src={asset("/images/tech-ecosystem-icons.svg")} alt="" width={18} height={18} />
@@ -539,12 +609,12 @@ export default async function HomePage() {
 
       <section className={`${styles.section} ${styles.tinted}`}>
         <div className="container">
-          <p className="eyebrow-pill center">OUR PROCESS</p>
+          <p className="eyebrow-pill center">{headings.processEyebrow}</p>
           <h2 className="section-title center">
-            A proven path from ambition to <span className="text-purple">measurable outcome.</span>
+            {headings.processTitle} <span className="text-purple">{headings.processAccent}</span>
           </h2>
           <ol className={styles.process}>
-            {processSteps.map((step, i) => (
+            {liveProcessSteps.map((step, i) => (
               <li className={styles.step} key={step.title}>
                 <span className={styles.stepNum}>{String(i + 1).padStart(2, "0")}</span>
                 <h3>{step.title}</h3>
@@ -559,19 +629,23 @@ export default async function HomePage() {
         <div className="container">
           <div className={styles.splitHeader}>
             <div>
-              <p className="eyebrow-pill">WHY ATLANTECH</p>
+              <p className="eyebrow-pill">{headings.whyEyebrow}</p>
               <h2 className="section-title">
-                The consulting partner{" "}
-                <span className="text-purple">enterprises choose to scale with.</span>
+                {headings.whyTitle} <span className="text-purple">{headings.whyAccent}</span>
               </h2>
             </div>
-            <a href="contact" className="btn btn-primary">
-              Talk to an expert <ArrowIcon />
-            </a>
+            <Link href="/contact" className="btn btn-primary">
+              {headings.whyButton} <ArrowIcon />
+            </Link>
           </div>
           <div className={styles.whyGrid}>
-            {whyCards.map((card, i) => (
-              <article className={`${styles.whyCard} ${styles.reveal}`} data-reveal style={{ "--d": `${(i % 3) * 90}ms` } as React.CSSProperties} key={card.title}>
+            {liveWhyCards.map((card, i) => (
+              <article
+                className={`${styles.whyCard} ${styles.reveal}`}
+                data-reveal
+                style={{ "--d": `${(i % 3) * 90}ms` } as React.CSSProperties}
+                key={card.title}
+              >
                 <span className={styles.whyIcon}>
                   <img loading="lazy" decoding="async" src={asset(card.icon)} alt="" width={22} height={22} />
                 </span>
@@ -585,20 +659,19 @@ export default async function HomePage() {
 
       <section className={`${styles.section} ${styles.tinted}`} id="insights">
         <div className="container">
-          <p className="eyebrow-pill">INSIGHTS</p>
+          <p className="eyebrow-pill">{headings.insightsEyebrow}</p>
           <h2 className="section-title">
-            Latest Insights on Enterprise Technology &amp;{" "}
-            <span className="text-purple">Digital Innovation</span>
+            {headings.insightsTitle} <span className="text-purple">{headings.insightsAccent}</span>
           </h2>
           <div className={styles.insightsGrid}>
             <article className={styles.featured}>
-              <img src={asset(featuredArticle.image)} alt="" width={900} height={600} loading="lazy" decoding="async" />
-              <span className={styles.featuredTag}>{featuredArticle.tag}</span>
-              <h3>{featuredArticle.title}</h3>
-              <p>{featuredArticle.meta}</p>
+              <img src={asset(liveFeaturedArticle.image)} alt="" width={900} height={600} loading="lazy" decoding="async" />
+              <span className={styles.featuredTag}>{liveFeaturedArticle.tag}</span>
+              <h3>{liveFeaturedArticle.title}</h3>
+              <p>{liveFeaturedArticle.meta}</p>
             </article>
             <div className={styles.articles}>
-              {articles.map((a) => (
+              {liveArticles.map((a) => (
                 <article className={styles.article} key={a.title}>
                   <img src={asset(a.image)} alt="" width={140} height={140} loading="lazy" decoding="async" />
                   <div>
@@ -612,17 +685,17 @@ export default async function HomePage() {
           </div>
 
           <div className={styles.darkCta}>
-            <span className="eyebrow-pill dark">LET&apos;S BUILD WHAT&apos;S NEXT</span>
+            <span className="eyebrow-pill dark">{headings.darkCtaEyebrow}</span>
             <h2>
-              Ready to engineer your <span className="text-purple-light">next chapter of growth?</span>
+              {headings.darkCtaTitle} <span className="text-purple-light">{headings.darkCtaAccent}</span>
             </h2>
-            <p>Partner with a consulting team that ships enterprise outcomes — not slide decks.</p>
+            <p>{headings.darkCtaBody}</p>
             <div className={styles.actions}>
               <a href="#contact" className="btn btn-primary">
-                Start Your Transformation <ArrowIcon />
+                {headings.darkCtaPrimary} <ArrowIcon />
               </a>
               <Link href="/contact" className="btn btn-outline-dark">
-                Book a Discovery Call
+                {headings.darkCtaSecondary}
               </Link>
             </div>
           </div>
@@ -632,7 +705,7 @@ export default async function HomePage() {
       <section className={styles.section} id="faq">
         <div className="container">
           <h2 className="section-title center">
-            Frequently Asked <span className="text-purple">Questions</span>
+            {headings.faqTitle} <span className="text-purple">{headings.faqAccent}</span>
           </h2>
           <Faq items={liveFaqs} />
         </div>
@@ -641,15 +714,12 @@ export default async function HomePage() {
       <section className={`${styles.section} ${styles.tinted}`} id="contact">
         <div className={`container ${styles.contactGrid}`}>
           <div className={styles.contactInfo}>
-            <p className="eyebrow-pill">LET&apos;S TALK STRATEGY</p>
+            <p className="eyebrow-pill">{headings.contactEyebrow}</p>
             <h2 className="section-title">
-              Schedule a <span className="text-purple">Consultation.</span>
+              {headings.contactTitle} <span className="text-purple">{headings.contactAccent}</span>
             </h2>
-            <p className="section-body">
-              Let&apos;s discuss your transformation roadmap and identify key growth opportunities for
-              your enterprise infrastructure.
-            </p>
-            {contactBenefits.map((b) => (
+            <p className="section-body">{headings.contactBody}</p>
+            {liveContactBenefits.map((b) => (
               <div className={styles.benefit} key={b.title}>
                 <span className={styles.benefitCheck}>
                   <CheckIcon />
@@ -663,12 +733,12 @@ export default async function HomePage() {
             <dl className={styles.contactMeta}>
               <div>
                 <dt>OFFICES</dt>
-                <dd>India · Kuwait</dd>
+                <dd>{headings.contactOffices}</dd>
               </div>
               <div>
                 <dt>REACH US</dt>
                 <dd>
-                  <a href="mailto:hello@atlantechglobal.com">hello@atlantechglobal.com</a>
+                  <a href={`mailto:${headings.contactEmail}`}>{headings.contactEmail}</a>
                 </dd>
               </div>
             </dl>
